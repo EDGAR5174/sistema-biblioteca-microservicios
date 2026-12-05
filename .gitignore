@@ -1,0 +1,4 @@
+﻿node_modules/
+usuarios-service/usuarios.db
+libros-service/libros.db
+prestamos-service/prestamos.db

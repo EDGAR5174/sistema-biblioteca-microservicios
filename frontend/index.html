@@ -1,0 +1,309 @@
+﻿<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sistema de Biblioteca - Arquitectura de Microservicios</title>
+  <style>
+    /* Estilos generales en modo oscuro y diseño limpio */
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: Arial, Helvetica, sans-serif; }
+    body { background-color: #121212; color: #f1f1f1; padding: 24px; line-height: 1.5; }
+    header { max-width: 1200px; margin: 0 auto 24px auto; border-bottom: 1px solid #2c2c2c; padding-bottom: 16px; }
+    header h1 { font-size: 1.6rem; color: #ffffff; }
+    header p { color: #b0b0b0; font-size: 0.95rem; margin-top: 4px; }
+    .grid { max-width: 1200px; margin: 0 auto; display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 20px; }
+    .card { background-color: #1e1e1e; border: 1px solid #2f2f2f; border-radius: 8px; padding: 18px; }
+    .card h2 { font-size: 1.15rem; margin-bottom: 12px; color: #90caf9; border-bottom: 1px solid #2c2c2c; padding-bottom: 6px; }
+    form { display: flex; flex-direction: column; gap: 10px; margin-bottom: 14px; }
+    label { font-size: 0.85rem; color: #cccccc; }
+    input, select { padding: 8px 10px; border-radius: 5px; border: 1px solid #444; background-color: #141414; color: #fff; }
+    button { padding: 9px 14px; border: none; border-radius: 5px; background-color: #1976d2; color: #fff; font-weight: bold; cursor: pointer; }
+    button:hover { background-color: #1565c0; }
+    button.secundario { background-color: #333; margin-bottom: 10px; }
+    button.secundario:hover { background-color: #444; }
+    .msg { font-size: 0.85rem; margin-bottom: 10px; padding: 8px; border-radius: 5px; display: none; }
+    .msg.ok { display: block; background-color: #1b3b24; color: #a5d6a7; border: 1px solid #2e7d32; }
+    .msg.err { display: block; background-color: #3e1b1b; color: #ef9a9a; border: 1px solid #c62828; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.85rem; margin-top: 6px; }
+    th, td { border: 1px solid #2f2f2f; padding: 7px 8px; text-align: left; }
+    th { background-color: #262626; color: #e0e0e0; }
+    .full-span { grid-column: 1 / -1; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Gestión de Biblioteca — Arquitectura de Microservicios</h1>
+    <p>Microservicios independientes: Usuarios (3001), Libros (3002) y Préstamos (3003).</p>
+  </header>
+
+  <main class="grid">
+    <!-- MICROSERVICIO DE USUARIOS -->
+    <section class="card">
+      <h2>1. Microservicio de Usuarios (Puerto 3001)</h2>
+      <form id="formUsuario">
+        <div>
+          <label for="nombreUsuario">Nombre completo</label>
+          <input type="text" id="nombreUsuario" placeholder="Ej. Ana Pérez" required />
+        </div>
+        <div>
+          <label for="correoUsuario">Correo electrónico</label>
+          <input type="email" id="correoUsuario" placeholder="Ej. ana@correo.com" required />
+        </div>
+        <button type="submit">Registrar Usuario</button>
+      </form>
+      <div id="msgUsuario" class="msg"></div>
+      <button type="button" class="secundario" onclick="cargarUsuarios()">Consultar Usuarios Registrados</button>
+      <table>
+        <thead>
+          <tr><th>ID</th><th>Nombre</th><th>Correo</th></tr>
+        </thead>
+        <tbody id="tablaUsuarios"></tbody>
+      </table>
+    </section>
+
+    <!-- MICROSERVICIO DE LIBROS -->
+    <section class="card">
+      <h2>2. Microservicio de Libros (Puerto 3002)</h2>
+      <form id="formLibro">
+        <div>
+          <label for="tituloLibro">Título del libro</label>
+          <input type="text" id="tituloLibro" placeholder="Ej. Clean Code" required />
+        </div>
+        <div>
+          <label for="autorLibro">Autor</label>
+          <input type="text" id="autorLibro" placeholder="Ej. Robert C. Martin" required />
+        </div>
+        <button type="submit">Registrar Libro</button>
+      </form>
+      <div id="msgLibro" class="msg"></div>
+      <button type="button" class="secundario" onclick="cargarLibrosDisponibles()">Consultar Libros Disponibles</button>
+      <table>
+        <thead>
+          <tr><th>ID</th><th>Título</th><th>Autor</th><th>Estado</th></tr>
+        </thead>
+        <tbody id="tablaLibros"></tbody>
+      </table>
+    </section>
+
+    <!-- MICROSERVICIO DE PRÉSTAMOS -->
+    <section class="card">
+      <h2>3. Microservicio de Préstamos (Puerto 3003)</h2>
+      <form id="formPrestamo">
+        <div>
+          <label for="usuarioIdPrestamo">ID del Usuario</label>
+          <input type="number" id="usuarioIdPrestamo" min="1" placeholder="Ej. 1" required />
+        </div>
+        <div>
+          <label for="libroIdPrestamo">ID del Libro Disponible</label>
+          <input type="number" id="libroIdPrestamo" min="1" placeholder="Ej. 1" required />
+        </div>
+        <button type="submit">Registrar Préstamo</button>
+      </form>
+      <div id="msgPrestamo" class="msg"></div>
+      <button type="button" class="secundario" onclick="cargarPrestamos()">Consultar Historial de Préstamos</button>
+      <table>
+        <thead>
+          <tr><th>ID</th><th>Usuario</th><th>Libro</th><th>Fecha</th></tr>
+        </thead>
+        <tbody id="tablaPrestamos"></tbody>
+      </table>
+    </section>
+
+    <!-- APORTES POR INTEGRANTE Y REPOSITORIO GIT -->
+    <section class="card full-span">
+      <h2>4. Aportes por Integrante y Repositorio Git</h2>
+      <p style="margin-bottom: 10px; font-size: 0.9rem; color: #cccccc;">
+        <strong>Repositorio Git compartido:</strong> <em>[Coloca aquí el enlace de tu repositorio en GitHub/GitLab]</em>
+      </p>
+      <table>
+        <thead>
+          <tr><th>Integrante</th><th>Módulo / Responsabilidad</th><th>Descripción del Aporte</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Edgar Valdivieso</td>
+            <td>Microservicios, Comunicación REST y Frontend</td>
+            <td>Estructura del proyecto, APIs de Usuarios, Libros y Préstamos, validación inter-servicios e interfaz web.</td>
+          </tr>
+          <tr>
+            <td><em>[Nombre integrante 2]</em></td>
+            <td><em>[Ej. Pruebas de API / Documentación]</em></td>
+            <td><em>[Completa con los aportes de tu equipo]</em></td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+  </main>
+
+  <script>
+    // URLs base de cada microservicio independiente
+    const API_USUARIOS = 'http://localhost:3001';
+    const API_LIBROS = 'http://localhost:3002';
+    const API_PRESTAMOS = 'http://localhost:3003';
+
+    /**
+     * Muestra un mensaje visual de éxito o error en la tarjeta indicada
+     */
+    function mostrarMensaje(elementoId, texto, esError = false) {
+      const el = document.getElementById(elementoId);
+      el.textContent = texto;
+      el.className = esError ? 'msg err' : 'msg ok';
+    }
+
+    /**
+     * Registra un nuevo usuario mediante POST /usuarios
+     */
+    document.getElementById('formUsuario').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const nombre = document.getElementById('nombreUsuario').value;
+      const correo = document.getElementById('correoUsuario').value;
+
+      try {
+        const resp = await fetch(`${API_USUARIOS}/usuarios`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ nombre, correo })
+        });
+        const data = await resp.json();
+
+        if (!resp.ok) {
+          mostrarMensaje('msgUsuario', data.error || 'Error al registrar usuario.', true);
+          return;
+        }
+
+        mostrarMensaje('msgUsuario', `${data.mensaje} (ID: ${data.usuario.id})`, false);
+        e.target.reset();
+        cargarUsuarios();
+      } catch {
+        mostrarMensaje('msgUsuario', 'No se pudo conectar con el servicio de Usuarios (3001).', true);
+      }
+    });
+
+    /**
+     * Consulta y renderiza los usuarios registrados mediante GET /usuarios
+     */
+    async function cargarUsuarios() {
+      const tbody = document.getElementById('tablaUsuarios');
+      try {
+        const resp = await fetch(`${API_USUARIOS}/usuarios`);
+        const usuarios = await resp.json();
+        tbody.innerHTML = usuarios.map((u) => `
+          <tr>
+            <td>${u.id}</td>
+            <td>${u.nombre}</td>
+            <td>${u.correo}</td>
+          </tr>
+        `).join('');
+      } catch {
+        tbody.innerHTML = '<tr><td colspan="3">Error al cargar usuarios</td></tr>';
+      }
+    }
+
+    /**
+     * Registra un nuevo libro mediante POST /libros
+     */
+    document.getElementById('formLibro').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const titulo = document.getElementById('tituloLibro').value;
+      const autor = document.getElementById('autorLibro').value;
+
+      try {
+        const resp = await fetch(`${API_LIBROS}/libros`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ titulo, autor })
+        });
+        const data = await resp.json();
+
+        if (!resp.ok) {
+          mostrarMensaje('msgLibro', data.error || 'Error al registrar libro.', true);
+          return;
+        }
+
+        mostrarMensaje('msgLibro', `${data.mensaje} (ID: ${data.libro.id})`, false);
+        e.target.reset();
+        cargarLibrosDisponibles();
+      } catch {
+        mostrarMensaje('msgLibro', 'No se pudo conectar con el servicio de Libros (3002).', true);
+      }
+    });
+
+    /**
+     * Consulta y renderiza los libros disponibles mediante GET /libros/disponibles
+     */
+    async function cargarLibrosDisponibles() {
+      const tbody = document.getElementById('tablaLibros');
+      try {
+        const resp = await fetch(`${API_LIBROS}/libros/disponibles`);
+        const libros = await resp.json();
+        tbody.innerHTML = libros.map((l) => `
+          <tr>
+            <td>${l.id}</td>
+            <td>${l.titulo}</td>
+            <td>${l.autor}</td>
+            <td>Disponible</td>
+          </tr>
+        `).join('');
+      } catch {
+        tbody.innerHTML = '<tr><td colspan="4">Error al cargar libros disponibles</td></tr>';
+      }
+    }
+
+    /**
+     * Registra un préstamo mediante POST /prestamos (valida usuario y disponibilidad del libro)
+     */
+    document.getElementById('formPrestamo').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const usuario_id = Number(document.getElementById('usuarioIdPrestamo').value);
+      const libro_id = Number(document.getElementById('libroIdPrestamo').value);
+
+      try {
+        const resp = await fetch(`${API_PRESTAMOS}/prestamos`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ usuario_id, libro_id })
+        });
+        const data = await resp.json();
+
+        if (!resp.ok) {
+          mostrarMensaje('msgPrestamo', data.error || 'No se pudo registrar el préstamo.', true);
+          return;
+        }
+
+        mostrarMensaje('msgPrestamo', data.mensaje, false);
+        e.target.reset();
+        cargarPrestamos();
+        cargarLibrosDisponibles();
+      } catch {
+        mostrarMensaje('msgPrestamo', 'No se pudo conectar con el servicio de Préstamos (3003).', true);
+      }
+    });
+
+    /**
+     * Consulta y renderiza el historial de préstamos mediante GET /prestamos
+     */
+    async function cargarPrestamos() {
+      const tbody = document.getElementById('tablaPrestamos');
+      try {
+        const resp = await fetch(`${API_PRESTAMOS}/prestamos`);
+        const prestamos = await resp.json();
+        tbody.innerHTML = prestamos.map((p) => `
+          <tr>
+            <td>${p.id}</td>
+            <td>${p.usuario_nombre} (#${p.usuario_id})</td>
+            <td>${p.libro_titulo} (#${p.libro_id})</td>
+            <td>${new Date(p.fecha_prestamo).toLocaleString()}</td>
+          </tr>
+        `).join('');
+      } catch {
+        tbody.innerHTML = '<tr><td colspan="4">Error al cargar historial</td></tr>';
+      }
+    }
+
+    // Carga inicial de datos al abrir la página
+    cargarUsuarios();
+    cargarLibrosDisponibles();
+    cargarPrestamos();
+  </script>
+</body>
+</html>
